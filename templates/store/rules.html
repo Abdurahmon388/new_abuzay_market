@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center py-3 reveal-card">
+    <div class="col-lg-9">
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+            <span class="badge bg-dark mb-2" style="width:fit-content;">ABUZAY MARKET • RASMIY QOIDALAR</span>
+            <h3 class="fw-bolder mb-3">Platforma Qoidalari, Kafolat va Iste'molchilar Huquqlari</h3>
+            <p class="text-muted small">Abuzay Market O'zbekiston Respublikasining «Iste'molchilarning huquqlarini himoya qilish to'g'risida»gi Qonuni hamda elektron tijorat standartlariga to'liq amal qiladi.</p>
+
+            <hr class="my-3">
+
+            <h6 class="fw-bold mt-3">1. Yetkazib berish qoidalari</h6>
+            <ul class="small text-muted">
+                <li>Toshkent shahri bo'ylab barcha buyurtmalar 24 soat ichida <strong>bepul</strong> yetkazib beriladi.</li>
+                <li>O'zbekistonning barcha viloyatlariga kuryerlik xizmati orqali 2–3 ish kunida yetkaziladi (25 000 so'm).</li>
+                <li>Xaridor buyurtmani qabul qilishdan oldin mahsulot sifatini tekshirish huquqiga ega.</li>
+            </ul>
+
+            <h6 class="fw-bold mt-3">2. 10 kunlik qaytarish va almashtirish kafolati</h6>
+            <ul class="small text-muted">
+                <li>Kiyim-kechak yoki poyabzal o'lchami to'g'ri kelmasa, xarid qilingan kundan boshlab <strong>10 kalendar kun</strong> ichida boshqa o'lchamga almashtiriladi yoki to'lov 100% qaytariladi.</li>
+                <li>Qaytarilayotgan mahsulot kiyilmagan, yorliqlari (birka) saqlangan va asl qadoqda bo'lishi shart.</li>
+            </ul>
+
+            <h6 class="fw-bold mt-3">3. Texnika va gadjetlar kafolati</h6>
+            <ul class="small text-muted">
+                <li>Barcha smartfon va maishiy texnika mahsulotlariga 1 yillik rasmiy servis kafolati taqdim etiladi.</li>
+            </ul>
+
+            <h6 class="fw-bold mt-3">4. Shaxsiy ma'lumotlar xavfsizligi</h6>
+            <p class="small text-muted mb-4">Foydalanuvchilarning telefon raqami, manzili va elektron pochtasi uchinchi shaxslarga berilmaydi va faqat buyurtmani yetkazish maqsadida qo'llaniladi.</p>
+
+            <a href="{% url 'store:home' %}" class="btn btn-abz px-4" style="width:fit-content;">Bosh sahifaga qaytish</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

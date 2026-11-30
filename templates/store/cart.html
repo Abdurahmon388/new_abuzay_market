@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Savat — Abuzay Market{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900">Sizning savatingiz</h1>
+            <p class="text-xs text-slate-500 mt-1">Toshkent bo'ylab 24 soat ichida bepul yetkazib berish</p>
+        </div>
+        <a href="/" class="text-xs font-bold text-brand-600 hover:underline flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> Xaridni davom ettirish
+        </a>
+    </div>
+
+    {% if cart_items %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <!-- Chap ustun: Savatdagi mahsulotlar -->
+        <div class="lg:col-span-2 space-y-4">
+            {% for item in cart_items %}
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-100 shadow-sm hover:border-blue-200 transition flex flex-col sm:flex-row items-center gap-4">
+                <!-- Rasm -->
+                <div class="w-24 h-24 rounded-xl bg-slate-100 overflow-hidden shrink-0">
+                    {% if item.variant.product.get_image %}
+                        <img src="{{ item.variant.product.get_image }}" alt="{{ item.variant.product.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-brand-600 bg-blue-50">
+                            <i data-lucide="package" class="w-8 h-8"></i>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Nomi va Variant -->
+                <div class="flex-1 text-center sm:text-left space-y-1">
+                    <span class="text-[11px] font-bold text-brand-600 uppercase">{{ item.variant.product.brand }}</span>
+                    <h3 class="font-bold text-sm sm:text-base text-slate-900">
+                        <a href="/product/{{ item.variant.product.slug }}/" class="hover:text-brand-600 transition">
+                            {{ item.variant.product.name }}
+                        </a>
+                    </h3>
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-slate-500">
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 font-medium">Rang: {{ item.variant.color }}</span>
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 font-medium">O'lcham: {{ item.variant.size }}</span>
+                    </div>
+                </div>
+
+                <!-- Miqdor boshqaruvi (- / +) -->
+                <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl">
+                    <a href="/cart/qty/{{ item.id }}/minus/" class="w-8 h-8 rounded-lg bg-white hover:bg-brand-600 hover:text-white flex items-center justify-center font-bold shadow-sm transition">
+                        −
+                    </a>
+                    <span class="w-8 text-center font-extrabold text-sm text-slate-800">{{ item.quantity }}</span>
+                    <a href="/cart/qty/{{ item.id }}/plus/" class="w-8 h-8 rounded-lg bg-white hover:bg-brand-600 hover:text-white flex items-center justify-center font-bold shadow-sm transition">
+                        +
+                    </a>
+                </div>
+
+                <!-- Narx va O'chirish -->
+                <div class="text-center sm:text-right min-w-[120px]">
+                    <p class="font-extrabold text-base text-slate-900">{{ item.subtotal }} so'm</p>
+                    <p class="text-[11px] text-slate-400">{{ item.variant.price }} so'm / dona</p>
+                    <a href="/cart/remove/{{ item.id }}/" class="inline-flex items-center gap-1 text-[11px] text-rose-500 hover:text-rose-700 font-semibold mt-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> O'chirish
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- O'ng ustun: Buyurtma xulosasi (Sticky Checkout Card) -->
+        <div class="bg-white rounded-3xl p-6 border border-blue-100 shadow-lg shadow-blue-900/5 sticky top-28 space-y-5">
+            <h2 class="text-lg font-extrabold text-slate-900 border-b border-slate-100 pb-3">Buyurtma tafsilotlari</h2>
+
+            <div class="space-y-2.5 text-sm">
+                <div class="flex justify-between text-slate-500">
+                    <span>Mahsulotlar ({{ cart_items|length }} xil):</span>
+                    <span class="font-semibold text-slate-800">{{ total_price }} so'm</span>
+                </div>
+                <div class="flex justify-between text-slate-500">
+                    <span>Yetkazib berish:</span>
+                    <span class="font-bold text-emerald-600">Bepul (0 so'm)</span>
+                </div>
+                <div class="bg-blue-50/80 p-3 rounded-xl border border-blue-100 text-xs text-brand-800 flex items-center justify-between">
+                    <span>0% Muddatli to'lov (12 oy):</span>
+                    <span class="font-extrabold">{% widthratio total_price 12 1 %} so'm/oy</span>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 flex items-center justify-between">
+                <span class="text-sm font-bold text-slate-600">Jami to'lov:</span>
+                <span class="text-2xl font-extrabold text-brand-600">{{ total_price }} so'm</span>
+            </div>
+
+            <a href="/orders/checkout/" class="w-full bg-gradient-to-r from-brand-600 to-sky-500 hover:from-brand-700 hover:to-sky-600 text-white py-3.5 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25 transition transform hover:-translate-y-0.5">
+                <span>Buyurtmani rasmiylashtirish</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+
+            <div class="flex items-center justify-center gap-2 text-[11px] text-slate-400 pt-1">
+                <i data-lucide="shield-check" class="w-4 h-4 text-brand-600"></i>
+                <span>Uzcard, Humo, Payme va Click orqali xavfsiz to'lov</span>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Bo'sh savat holati -->
+    <div class="bg-white rounded-3xl p-12 text-center border border-slate-100 max-w-lg mx-auto space-y-4">
+        <div class="w-20 h-20 rounded-full bg-blue-50 text-brand-600 flex items-center justify-center mx-auto animate-float">
+            <i data-lucide="shopping-cart" class="w-10 h-10"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-slate-900">Savatingiz hozircha bo'sh</h2>
+        <p class="text-xs text-slate-500">Katalogimizdagi minglab arzon va sifatli mahsulotlardan o'zingizga yoqqanini tanlang!</p>
+        <a href="/" class="inline-block bg-brand-600 hover:bg-brand-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition">
+            Katalogga o'tish
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

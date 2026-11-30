@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="row justify-content-center py-4 reveal-card">
+    <div class="col-md-5">
+        <h5 class="fw-bold mb-3">{{ t.track }}</h5>
+        <form method="get" class="d-flex gap-2 mb-3">
+            <input type="text" name="code" value="{{ code }}" class="form-control" placeholder="ABZ-XXXXXX" required>
+            <button class="btn btn-abz px-4">Tekshirish</button>
+        </form>
+        {% if order %}
+            <div class="alert alert-success"><strong>{{ order.tracking_code }}</strong> — {{ order.get_status_display }} ({{ order.total_price|intcomma }} {{ t.currency }})</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

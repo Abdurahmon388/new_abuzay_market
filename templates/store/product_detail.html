@@ -1,0 +1,336 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block extra_css %}
+.editorial-stage {
+    background: #f5f4f0;
+    border-radius: 16px;
+    padding: 36px;
+    position: relative;
+    min-height: 490px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid #e7e5e0;
+    animation: fadeUpIn 0.45s ease;
+}
+.editorial-stage img {
+    max-height: 410px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    box-shadow: 0 24px 48px rgba(0,0,0,0.14);
+    border-radius: 6px;
+    transition: transform 0.35s ease;
+    cursor: zoom-in;
+}
+.editorial-stage img:hover {
+    transform: scale(1.03);
+}
+.zoom-pill-btn {
+    background: transparent;
+    border: 1px solid #d1d5db;
+    color: #111827;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    transition: 0.2s;
+}
+.zoom-pill-btn:hover {
+    background: #111827;
+    color: #fff;
+    border-color: #111827;
+}
+.variant-pill {
+    border: 1.5px solid #d4d4d8;
+    background: #fff;
+    color: #18181b;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.variant-pill:hover {
+    border-color: #18181b;
+    transform: translateY(-2px);
+}
+.variant-pill.active {
+    border: 2px solid #111827;
+    background: #111827;
+    color: #fff;
+    transform: scale(1.04);
+    box-shadow: 0 6px 14px rgba(17, 24, 39, 0.18);
+}
+.color-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,0,0,0.25);
+    display: inline-block;
+}
+.qty-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid #d4d4d8;
+    border-radius: 6px;
+    height: 48px;
+}
+.qty-stepper button {
+    border: none;
+    background: transparent;
+    width: 40px;
+    height: 100%;
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+    transition: 0.15s;
+}
+.qty-stepper button:active {
+    transform: scale(0.85);
+}
+.qty-stepper input {
+    width: 44px;
+    border: none;
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+    background: transparent;
+}
+.btn-editorial-bag {
+    background: #111827;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    height: 48px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: all 0.22s ease;
+}
+.btn-editorial-bag:hover {
+    background: var(--abz-accent);
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.28);
+}
+.editorial-accordion .accordion-item {
+    border: none;
+    border-top: 1px solid #e5e7eb;
+    border-radius: 0 !important;
+}
+.editorial-accordion .accordion-item:last-child {
+    border-bottom: 1px solid #e5e7eb;
+}
+.editorial-accordion .accordion-button {
+    padding: 14px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'store:home' %}" class="text-decoration-none text-muted small">
+        <i class="bi bi-arrow-left"></i> {{ t.all_products }} / {{ product.category.name }}
+    </a>
+</div>
+
+<div class="row g-5 align-items-start py-2">
+    <div class="col-lg-6">
+        <div class="editorial-stage">
+            <img id="mainProductImg" src="{{ product.get_image }}" alt="{{ product.name }}" data-bs-toggle="modal" data-bs-target="#imageZoomModal">
+            <div class="mt-4 d-flex gap-2">
+                <button type="button" class="zoom-pill-btn" data-bs-toggle="modal" data-bs-target="#imageZoomModal">
+                    <i class="bi bi-arrows-fullscreen me-1"></i> {{ t.zoom_hint }}
+                </button>
+                <a href="{% url 'store:toggle_wishlist' product.id %}" class="zoom-pill-btn text-decoration-none">
+                    <i class="bi bi-heart"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 reveal-card">
+        <div class="text-uppercase text-muted fw-bold mb-1" style="font-size: 11px; letter-spacing: 0.12em;">
+            {{ product.brand }} • ABUZAY MARKET
+        </div>
+        <h2 class="fw-bolder text-uppercase mb-2" style="letter-spacing: -0.02em;">
+            {% if lang == 'ru' and product.name_ru %}{{ product.name_ru }}
+            {% elif lang == 'en' and product.name_en %}{{ product.name_en }}
+            {% else %}{{ product.name }}{% endif %}
+        </h2>
+
+        <p class="text-muted small mb-3" style="line-height: 1.6;">
+            {{ product.description }}
+        </p>
+
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <span class="fs-4 fw-bolder text-dark" id="displayPrice">{{ product.base_price|intcomma }} {{ t.currency }}</span>
+            {% if product.old_price %}
+                <span class="text-muted text-decoration-line-through small">{{ product.old_price|intcomma }} {{ t.currency }}</span>
+            {% endif %}
+            <span class="installment-badge">{{ product.monthly_installment|intcomma }} {{ t.installment }}</span>
+        </div>
+
+        <div class="small text-muted mb-4">
+            <i class="bi bi-check-circle-fill text-success me-1"></i>
+            <span id="stockStatusText">{{ t.in_stock }} ({{ product.total_stock }} {{ t.pcs }})</span>
+        </div>
+
+        <hr class="my-3">
+
+        <form id="productOrderForm" action="{% url 'store:add_to_cart' product.id %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="variant_id" id="selectedVariantInput" value="{{ variants.first.id }}">
+
+            <div class="mb-4">
+                <div class="small fw-semibold text-muted mb-2">{{ t.select_variant }}</div>
+                <div class="d-flex flex-wrap gap-2" id="variantPillContainer">
+                    {% for v in variants %}
+                        <button type="button"
+                                class="variant-pill {% if forloop.first %}active{% endif %}"
+                                data-vid="{{ v.id }}"
+                                data-price="{{ v.price|intcomma }}"
+                                data-stock="{{ v.stock }}">
+                            <span class="color-dot" style="background: {{ v.color_hex }};"></span>
+                            <span>{{ v.color }} / {{ v.size }}</span>
+                        </button>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="qty-stepper">
+                    <button type="button" id="qtyMinus">−</button>
+                    <input type="text" name="quantity" id="qtyValue" value="1" readonly>
+                    <button type="button" id="qtyPlus">+</button>
+                </div>
+                <button type="submit" id="editorialAddBtn" class="btn-editorial-bag flex-grow-1 px-4">
+                    <i class="bi bi-bag-plus me-1"></i> {{ t.add_to_bag_upper }}
+                </button>
+            </div>
+        </form>
+
+        <div class="accordion editorial-accordion mt-4" id="productEditorialAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#accSpecs">
+                        {{ t.specs_title }}
+                    </button>
+                </h2>
+                <div id="accSpecs" class="accordion-collapse collapse show" data-bs-parent="#productEditorialAccordion">
+                    <div class="accordion-body px-0 pt-0 small text-muted">
+                        {{ product.material_info }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accDelivery">
+                        {{ t.delivery_title }}
+                    </button>
+                </h2>
+                <div id="accDelivery" class="accordion-collapse collapse" data-bs-parent="#productEditorialAccordion">
+                    <div class="accordion-body px-0 pt-0 small text-muted">
+                        Toshkent shahri bo'ylab 1 kun ichida bepul kuryerlik yetkazib berish. Viloyatlarga 2–3 ish kunida yetkaziladi.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#accReturns">
+                        {{ t.returns_title }}
+                    </button>
+                </h2>
+                <div id="accReturns" class="accordion-collapse collapse" data-bs-parent="#productEditorialAccordion">
+                    <div class="accordion-body px-0 pt-0 small text-muted">
+                        Mahsulot o'lchami to'g'ri kelmasa, 10 kun ichida almashtirish yoki pulni qaytarib olish kafolatlanadi. <a href="{% url 'store:rules' %}">Batafsil qoidalar</a>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Fullscreen Lightbox Modal -->
+<div class="modal fade" id="imageZoomModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 bg-transparent">
+            <div class="modal-body text-center p-0 position-relative">
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
+                <img src="{{ product.get_image }}" alt="{{ product.name }}" class="img-fluid rounded-3 shadow-lg" style="max-height: 85vh;">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const pills = document.querySelectorAll('.variant-pill');
+const hiddenVid = document.getElementById('selectedVariantInput');
+const displayPrice = document.getElementById('displayPrice');
+const stockText = document.getElementById('stockStatusText');
+
+pills.forEach(pill => {
+    pill.addEventListener('click', () => {
+        pills.forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        hiddenVid.value = pill.dataset.vid;
+        displayPrice.textContent = pill.dataset.price + " {{ t.currency }}";
+        stockText.textContent = `{{ t.in_stock }} (${pill.dataset.stock} {{ t.pcs }})`;
+    });
+});
+
+const qtyInput = document.getElementById('qtyValue');
+document.getElementById('qtyMinus').addEventListener('click', () => {
+    let val = parseInt(qtyInput.value) || 1;
+    if (val > 1) qtyInput.value = val - 1;
+});
+document.getElementById('qtyPlus').addEventListener('click', () => {
+    let val = parseInt(qtyInput.value) || 1;
+    qtyInput.value = val + 1;
+});
+
+// Animated AJAX submit on Product Detail
+const orderForm = document.getElementById('productOrderForm');
+const addBtn = document.getElementById('editorialAddBtn');
+orderForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const formData = new FormData(orderForm);
+    const res = await fetch(orderForm.action, {
+        method: 'POST',
+        body: formData,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    if (res.ok) {
+        const data = await res.json();
+        if (data.ok) {
+            showAnimatedOrderToast(data);
+            const origHTML = addBtn.innerHTML;
+            addBtn.style.background = '#16a34a';
+            addBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> SAVATCHAGA QO'SHILDI';
+            setTimeout(() => {
+                addBtn.style.background = '';
+                addBtn.innerHTML = origHTML;
+            }, 1400);
+        }
+    }
+});
+</script>
+{% endblock %}

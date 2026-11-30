@@ -1,0 +1,559 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Abuzay Market — O'zbekistonning Zamonaviy Onlayn Marketpleysi{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#2563eb',
+                            600: '#0052ff',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#0f172a',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .blue-glow:hover {
+            box-shadow: 0 12px 28px -6px rgba(0, 82, 255, 0.35);
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 35px -10px rgba(0, 82, 255, 0.16);
+            border-color: #93c5fd;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #93c5fd; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0052ff; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased flex flex-col min-h-screen">
+
+    <!-- 1. TOP UTILITY BAR (2-rasm asosida ko'k uslubda) -->
+    <div class="bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 text-white text-xs py-2 border-b border-blue-500/20">
+        <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-5">
+                <button onclick="toggleCityModal()" class="flex items-center gap-1.5 hover:text-blue-200 transition font-medium">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span id="current-city" data-i18n="city">O'zbekiston, Toshkent</span>
+                </button>
+                <a href="tel:+998991239878" class="hidden sm:flex items-center gap-1.5 hover:text-blue-200 transition font-semibold">
+                    <i data-lucide="phone-call" class="w-3.5 h-3.5 text-sky-400"></i>
+                    +998 (99) 123 98 78
+                </a>
+                <a href="#ai-support" onclick="toggleAIChat(true)" class="hidden md:flex items-center gap-1.5 hover:text-blue-200 transition">
+                    <i data-lucide="headphones" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span data-i18n="support_center">Texnik yordam markazi</span>
+                </a>
+                <a href="/api/docs/" target="_blank" class="hidden lg:flex items-center gap-1.5 bg-white/10 hover:bg-white/20 px-2.5 py-0.5 rounded-full transition">
+                    <i data-lucide="code-2" class="w-3.5 h-3.5 text-sky-300"></i>
+                    <span>REST API / Swagger</span>
+                </a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Valyuta kursi (2-rasmdagidek) -->
+                <div class="hidden sm:flex items-center gap-1.5 bg-white/10 px-2.5 py-0.5 rounded-full text-[11px] font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>USD = 12 850.00</span>
+                    <span class="text-emerald-300 font-bold">+15.6</span>
+                </div>
+
+                <!-- Til tanlash: O'z / Ўз / Ru -->
+                <div class="relative group">
+                    <button id="lang-btn" class="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-500 px-3 py-1 rounded-lg font-semibold transition border border-blue-400/30">
+                        <span id="lang-flag">🇺🇿</span>
+                        <span id="lang-label">O'z</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <div class="hidden group-hover:block absolute right-0 mt-1 w-32 bg-white text-slate-800 rounded-xl shadow-xl border border-slate-100 py-1.5 z-50">
+                        <button onclick="setLanguage('uz')" class="w-full px-3 py-1.5 text-left hover:bg-blue-50 flex items-center gap-2 text-xs font-semibold">
+                            <span>🇺🇿</span> O'z (Lotin)
+                        </button>
+                        <button onclick="setLanguage('oz')" class="w-full px-3 py-1.5 text-left hover:bg-blue-50 flex items-center gap-2 text-xs font-semibold">
+                            <span>🇺🇿</span> Ўз (Кирилл)
+                        </button>
+                        <button onclick="setLanguage('ru')" class="w-full px-3 py-1.5 text-left hover:bg-blue-50 flex items-center gap-2 text-xs font-semibold">
+                            <span>🇷🇺</span> Ru (Русский)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN STICKY HEADER -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-blue-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3 lg:gap-5">
+            <!-- Logo -->
+            <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                </div>
+                <div class="leading-tight">
+                    <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-brand-700 to-sky-500 bg-clip-text text-transparent block">ABUZAY</span>
+                    <span class="text-[11px] font-bold tracking-widest text-slate-500 uppercase block -mt-1">MARKET</span>
+                </div>
+            </a>
+
+            <!-- Katalog tugmasi -->
+            <button onclick="toggleCatalogMenu()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 transition blue-glow shrink-0">
+                <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                <span data-i18n="catalog">Katalog</span>
+            </button>
+
+            <!-- Qidiruv (Search Bar) -->
+            <form action="/" method="get" class="flex-1 max-w-2xl relative hidden sm:block">
+                <input type="text" name="q" value="{{ request.GET.q|default:'' }}"
+                       data-i18n-placeholder="search_placeholder"
+                       placeholder="Mahsulot va toifalarni qidirish..."
+                       class="w-full pl-4 pr-20 py-2.5 rounded-xl border-2 border-blue-100 focus:border-brand-600 focus:ring-4 focus:ring-blue-500/10 outline-none text-sm bg-slate-50/70 focus:bg-white transition">
+                <button type="button" onclick="startVoiceSearch()" title="Ovozli qidiruv" class="absolute right-11 top-1/2 -translate-y-1/2 p-1.5 text-brand-600 hover:bg-blue-50 rounded-lg transition">
+                    <i data-lucide="mic" class="w-4 h-4"></i>
+                </button>
+                <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-brand-600 hover:bg-brand-700 text-white p-2 rounded-lg transition">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Sotishni xohlaysizmi? + Action icons -->
+            <div class="flex items-center gap-2 lg:gap-3 shrink-0">
+                <a href="#seller-modal" onclick="openSellerToast()" class="hidden xl:flex items-center gap-2 bg-blue-50 hover:bg-brand-600 text-brand-700 hover:text-white border border-blue-200 px-3.5 py-2.5 rounded-xl text-xs font-bold transition">
+                    <i data-lucide="store" class="w-4 h-4"></i>
+                    <span data-i18n="sell_cta">Sotishni xohlaysizmi?</span>
+                </a>
+
+                <a href="/wishlist/" class="flex flex-col items-center p-2 rounded-xl hover:bg-blue-50 text-slate-600 hover:text-brand-600 transition relative">
+                    <i data-lucide="heart" class="w-5 h-5"></i>
+                    <span class="text-[11px] font-medium hidden md:block" data-i18n="wishlist">Tanlanganlar</span>
+                </a>
+
+                <a href="/cart/" class="flex flex-col items-center p-2 rounded-xl hover:bg-blue-50 text-slate-600 hover:text-brand-600 transition relative">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span class="text-[11px] font-medium hidden md:block" data-i18n="cart">Savat</span>
+                    <span id="cart-badge" class="absolute top-1 right-1 bg-brand-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                        {{ cart_count|default:0 }}
+                    </span>
+                </a>
+
+                {% if user.is_authenticated %}
+                    <a href="/accounts/profile/" class="flex items-center gap-2 bg-slate-100 hover:bg-blue-50 px-3 py-2 rounded-xl text-xs font-bold text-slate-800 transition">
+                        <i data-lucide="user-check" class="w-4 h-4 text-brand-600"></i>
+                        <span>{{ user.username }}</span>
+                    </a>
+                {% else %}
+                    <a href="/accounts/login/" class="border border-blue-200 hover:border-brand-600 hover:bg-blue-50 text-brand-700 px-4 py-2 rounded-xl text-xs font-bold transition" data-i18n="login">
+                        Kirish
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 3. SUB-NAVIGATION TAGS (2-rasmdagidek tezkor bo'limlar) -->
+        <div class="border-t border-slate-100 bg-white/80">
+            <div class="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs font-semibold whitespace-nowrap">
+                <a href="/?tag=installment" class="bg-gradient-to-r from-brand-600 to-sky-500 text-white px-3 py-1 rounded-full flex items-center gap-1.5 shadow-sm hover:opacity-95 transition">
+                    <i data-lucide="percent" class="w-3.5 h-3.5"></i>
+                    <span>Online Nasiya (0% SSUDA)</span>
+                </a>
+                <a href="/?tag=top" class="px-3 py-1 rounded-full hover:bg-blue-50 text-slate-700 hover:text-brand-600 flex items-center gap-1 transition">
+                    <span>🔥</span> <span data-i18n="top_products">TOP mahsulotlar</span>
+                </a>
+                <a href="/?tag=sale" class="px-3 py-1 rounded-full hover:bg-blue-50 text-slate-700 hover:text-brand-600 flex items-center gap-1 transition">
+                    <span>🏷️</span> <span data-i18n="big_discounts">Katta chegirmalar</span>
+                </a>
+                <a href="/?tag=new" class="px-3 py-1 rounded-full hover:bg-blue-50 text-slate-700 hover:text-brand-600 flex items-center gap-1 transition">
+                    <span>🆕</span> <span data-i18n="new_arrivals">Yangi mahsulotlar</span>
+                </a>
+                <a href="/?sort=price_asc" class="px-3 py-1 rounded-full hover:bg-blue-50 text-slate-700 hover:text-brand-600 flex items-center gap-1 transition">
+                    <span>💎</span> <span data-i18n="low_prices">Arzon narxlar</span>
+                </a>
+                <a href="/?tag=choice" class="px-3 py-1 rounded-full hover:bg-blue-50 text-slate-700 hover:text-brand-600 flex items-center gap-1 transition">
+                    <span>⭐</span> <span data-i18n="customers_choice">Mijozlar tanlovi</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- MEGA CATALOG DROPDOWN -->
+        <div id="mega-catalog" class="hidden absolute left-0 right-0 bg-white border-b border-blue-100 shadow-2xl z-50">
+            <div class="max-w-7xl mx-auto p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+                {% for cat in categories %}
+                <a href="/?category={{ cat.slug }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-blue-50 border border-transparent hover:border-blue-100 transition group">
+                    <div class="w-10 h-10 rounded-lg bg-blue-100 text-brand-600 flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm text-slate-800 group-hover:text-brand-600">{{ cat.name }}</p>
+                        <p class="text-xs text-slate-400">{{ cat.products.count }} ta mahsulot</p>
+                    </div>
+                </a>
+                {% empty %}
+                <p class="text-sm text-slate-500">Kategoriyalar yuklanmoqda...</p>
+                {% endfor %}
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- 4. MOBILE APP & SOCIAL SECTION (1-rasm asosida ko'k dizaynda) -->
+    <section class="bg-gradient-to-br from-blue-50 via-white to-sky-50 border-t border-blue-100 mt-16 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-3 items-center gap-8">
+            <!-- Chap: Ijtimoiy tarmoqlar -->
+            <div class="text-center lg:text-right space-y-3">
+                <p class="text-slate-500 font-medium text-sm" data-i18n="social_title">Ijtimoiy tarmoqlarda</p>
+                <h3 class="text-2xl font-extrabold text-slate-900">OBUNA BO'LING!</h3>
+                <div class="flex items-center justify-center lg:justify-end gap-3 pt-2">
+                    <a href="https://instagram.com/4buz7_" target="_blank" class="w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center hover:scale-110 transition shadow-md shadow-blue-500/20">
+                        <i data-lucide="instagram" class="w-5 h-5"></i>
+                    </a>
+                    <a href="https://t.me/" target="_blank" class="w-11 h-11 rounded-xl bg-sky-500 text-white flex items-center justify-center hover:scale-110 transition shadow-md shadow-sky-500/20">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                    </a>
+                    <a href="https://youtube.com/" target="_blank" class="w-11 h-11 rounded-xl bg-blue-800 text-white flex items-center justify-center hover:scale-110 transition shadow-md shadow-blue-800/20">
+                        <i data-lucide="youtube" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- O'rta: Telefon maketi (Animatsiyali) -->
+            <div class="flex justify-center">
+                <div class="w-64 bg-slate-900 rounded-[2.2rem] p-3 shadow-2xl border-4 border-slate-800 animate-float">
+                    <div class="bg-white rounded-[1.7rem] p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-brand-600">ABUZAY MARKET</span>
+                            <span class="text-[10px] bg-blue-100 text-brand-700 px-2 py-0.5 rounded-full font-bold">PRO APP</span>
+                        </div>
+                        <div class="bg-gradient-to-r from-brand-600 to-sky-500 rounded-xl p-3 text-white">
+                            <p class="text-[10px] opacity-80">0% Muddatli to'lov</p>
+                            <p class="text-sm font-bold">iPhone 16 Pro Max</p>
+                            <p class="text-xs font-extrabold mt-1">1 450 000 so'm/oy</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="p-2 bg-slate-50 rounded-lg">
+                                <p class="text-xs font-bold text-slate-800">24/7</p>
+                                <p class="text-[10px] text-slate-500">AI Yordamchi</p>
+                            </div>
+                            <div class="p-2 bg-slate-50 rounded-lg">
+                                <p class="text-xs font-bold text-brand-600">Bepul</p>
+                                <p class="text-[10px] text-slate-500">Yetkazish</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- O'ng: Ilovani yuklab olish -->
+            <div class="text-center lg:text-left space-y-3">
+                <p class="text-slate-500 font-medium text-sm" data-i18n="always_with_you">Har doim qo'lingizda!</p>
+                <h3 class="text-2xl font-extrabold text-slate-900">YUKLAB OLING!</h3>
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                    <button onclick="showToast('iOS ilovasi App Store’ga joylanmoqda!')" class="bg-slate-900 hover:bg-brand-600 text-white px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition">
+                        <i data-lucide="apple" class="w-5 h-5"></i>
+                        <div class="text-left">
+                            <span class="text-[9px] block opacity-75">Download on the</span>
+                            <span class="text-xs font-bold">App Store</span>
+                        </div>
+                    </button>
+                    <button onclick="showToast('Android APK tez orada Google Play’da!')" class="bg-slate-900 hover:bg-brand-600 text-white px-4 py-2.5 rounded-xl flex items-center gap-2.5 transition">
+                        <i data-lucide="play" class="w-5 h-5"></i>
+                        <div class="text-left">
+                            <span class="text-[9px] block opacity-75">GET IT ON</span>
+                            <span class="text-xs font-bold">Google Play</span>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. ENTERPRISE FOOTER (1-rasmdagi rekvizitlar bilan) -->
+    <footer class="bg-white border-t border-slate-200 text-slate-600 text-sm">
+        <div class="max-w-7xl mx-auto px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div>
+                <h4 class="font-bold text-slate-900 mb-4" data-i18n="about_us">Biz haqimizda</h4>
+                <ul class="space-y-2.5 text-xs">
+                    <li><a href="#" class="hover:text-brand-600 transition">Abuzay Market haqida</a></li>
+                    <li><a href="#" class="hover:text-brand-600 transition">Biz bilan bog'laning</a></li>
+                    <li><a href="#" class="hover:text-brand-600 transition">Hamkorlar uchun</a></li>
+                    <li><a href="/api/docs/" class="hover:text-brand-600 transition font-semibold text-brand-600">Developer API (Swagger)</a></li>
+                </ul>
+                <div class="mt-6">
+                    <p class="font-bold text-slate-900 text-xs mb-2">To'lov usullari</p>
+                    <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+                        <span class="px-2.5 py-1 rounded bg-blue-50 text-brand-700 border border-blue-200">UZCARD</span>
+                        <span class="px-2.5 py-1 rounded bg-sky-50 text-sky-700 border border-sky-200">HUMO</span>
+                        <span class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Payme</span>
+                        <span class="px-2.5 py-1 rounded bg-blue-50 text-blue-700 border border-blue-200">Click</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-slate-900 mb-4" data-i18n="for_sellers">Tadbirkorlarga</h4>
+                <ul class="space-y-2.5 text-xs">
+                    <li><a href="#" class="hover:text-brand-600 transition">Abuzay Market da sotish</a></li>
+                    <li><a href="/admin/" class="hover:text-brand-600 transition">Sotuvchining kabineti</a></li>
+                    <li><a href="#" class="hover:text-brand-600 transition">Tariflar va komissiya</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold text-slate-900 mb-4" data-i18n="for_users">Foydalanuvchilarga</h4>
+                <ul class="space-y-2.5 text-xs">
+                    <li><a href="#" class="hover:text-brand-600 transition">Yo'riqnoma</a></li>
+                    <li><a href="#" class="hover:text-brand-600 transition">Savol-javob (FAQ)</a></li>
+                    <li><a href="#" class="hover:text-brand-600 transition">Muddatli to'lov shartlari</a></li>
+                    <li><a href="#" onclick="toggleAIChat(true)" class="hover:text-brand-600 transition font-semibold text-brand-600">AI Yordamchiga yozish ✨</a></li>
+                </ul>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-2 text-xs">
+                <div class="flex items-center gap-2 text-brand-600 font-extrabold text-base">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <span>ABUZAY MARKET</span>
+                </div>
+                <p><span class="text-slate-400">STIR:</span> <strong class="text-slate-800">309 095 650</strong></p>
+                <p><span class="text-slate-400">MFO:</span> <strong class="text-slate-800">01095, ALLIANCE BANK ATB</strong></p>
+                <p><span class="text-slate-400">H/R:</span> <strong class="text-slate-800">2020 8000 9054 6738 5002</strong></p>
+                <p class="text-[11px] text-slate-500 pt-1">To'lov maqsadi: Ommaviy ofertaga asosan xarid to'lovi</p>
+            </div>
+        </div>
+
+        <div class="border-t border-slate-100 py-4 text-xs text-slate-500">
+            <div class="max-w-7xl mx-auto px-4 flex flex-wrap justify-between items-center gap-2">
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-brand-600">Maxfiylik siyosati</a>
+                    <a href="#" class="hover:text-brand-600">Ommaviy Oferta</a>
+                </div>
+                <p>© 2026 — «Abuzay Marketplace» MCHJ. Barcha huquqlar himoyalangan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 6. FLOATING AI SUPPORT WIDGET -->
+    <div id="ai-widget" class="fixed bottom-5 right-5 z-50">
+        <!-- Chat oynasi -->
+        <div id="ai-chat-box" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-blue-100 overflow-hidden flex flex-col">
+            <div class="bg-gradient-to-r from-brand-700 to-sky-500 p-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center">
+                        <i data-lucide="bot" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm">Abuzay AI Support</h4>
+                        <p class="text-[11px] text-blue-100 flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Onlayn • Darhol javob beradi
+                        </p>
+                    </div>
+                </div>
+                <button onclick="toggleAIChat(false)" class="p-1 hover:bg-white/20 rounded-lg">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="ai-messages" class="p-4 h-72 overflow-y-auto space-y-3 bg-slate-50 text-xs">
+                <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-blue-50 text-slate-700">
+                    Assalomu alaykum! Men <b>Abuzay AI</b> yordamchisiman. Sizga mahsulot tanlashda, muddatli to'lovni hisoblashda yoki yetkazib berish bo'yicha yordam bera olaman. Nimani qidiryapsiz?
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    <button onclick="sendQuickAI('Eng arzon smartfonlarni ko\'rsat')" class="bg-blue-50 hover:bg-brand-600 text-brand-700 hover:text-white px-2.5 py-1 rounded-full transition">📱 Smartfonlar</button>
+                    <button onclick="sendQuickAI('Muddatli to\'lov shartlari qanday?')" class="bg-blue-50 hover:bg-brand-600 text-brand-700 hover:text-white px-2.5 py-1 rounded-full transition">💳 Nasiya 0%</button>
+                    <button onclick="sendQuickAI('Yetkazib berish necha kun?')" class="bg-blue-50 hover:bg-brand-600 text-brand-700 hover:text-white px-2.5 py-1 rounded-full transition">🚚 Yetkazib berish</button>
+                </div>
+            </div>
+
+            <form onsubmit="handleAISubmit(event)" class="p-3 bg-white border-t border-slate-100 flex gap-2">
+                <input id="ai-input" type="text" placeholder="Savolingizni yozing..." class="flex-1 text-xs px-3 py-2 rounded-xl bg-slate-100 focus:bg-white border border-transparent focus:border-brand-600 outline-none">
+                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white p-2 rounded-xl transition">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- Ochish tugmasi -->
+        <button onclick="toggleAIChat()" class="ml-auto bg-gradient-to-r from-brand-600 to-sky-500 hover:from-brand-700 hover:to-sky-600 text-white px-4 py-3.5 rounded-full shadow-xl shadow-blue-600/30 flex items-center gap-2.5 font-bold text-sm transition transform hover:scale-105">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <span>AI Yordam</span>
+        </button>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed top-20 right-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 border border-blue-500/30">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-sky-400"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        function toggleCatalogMenu() {
+            document.getElementById('mega-catalog').classList.toggle('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        // Ko'p tillilik lug'ati (O'z / Ўз / Ru)
+        const translations = {
+            uz: {
+                city: "O'zbekiston, Toshkent",
+                support_center: "Texnik yordam markazi",
+                catalog: "Katalog",
+                search_placeholder: "Mahsulot va toifalarni qidirish...",
+                sell_cta: "Sotishni xohlaysizmi?",
+                wishlist: "Tanlanganlar",
+                cart: "Savat",
+                login: "Kirish",
+                top_products: "TOP mahsulotlar",
+                big_discounts: "Katta chegirmalar",
+                new_arrivals: "Yangi mahsulotlar",
+                low_prices: "Arzon narxlar",
+                customers_choice: "Mijozlar tanlovi"
+            },
+            oz: {
+                city: "Ўзбекистон, Тошкент",
+                support_center: "Техник ёрдам маркази",
+                catalog: "Каталог",
+                search_placeholder: "Маҳсулот ва тоифаларни қидириш...",
+                sell_cta: "Сотишни хоҳлайсизми?",
+                wishlist: "Танланганлар",
+                cart: "Сават",
+                login: "Кириш",
+                top_products: "ТОП маҳсулотлар",
+                big_discounts: "Катта чегирмалар",
+                new_arrivals: "Янги маҳсулотлар",
+                low_prices: "Арзон нархлар",
+                customers_choice: "Мижозлар танлови"
+            },
+            ru: {
+                city: "Узбекистан, Ташкент",
+                support_center: "Центр техподдержки",
+                catalog: "Каталог",
+                search_placeholder: "Поиск товаров и категорий...",
+                sell_cta: "Хотите продавать?",
+                wishlist: "Избранное",
+                cart: "Корзина",
+                login: "Войти",
+                top_products: "ТОП товары",
+                big_discounts: "Большие скидки",
+                new_arrivals: "Новинки",
+                low_prices: "Низкие цены",
+                customers_choice: "Выбор покупателей"
+            }
+        };
+
+        function setLanguage(lang) {
+            localStorage.setItem('abuzay_lang', lang);
+            const flags = { uz: '🇺🇿', oz: '🇺🇿', ru: '🇷🇺' };
+            const labels = { uz: "O'z", oz: "Ўз", ru: "Ru" };
+            document.getElementById('lang-flag').innerText = flags[lang];
+            document.getElementById('lang-label').innerText = labels[lang];
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) el.innerText = translations[lang][key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[lang][key]) el.placeholder = translations[lang][key];
+            });
+            showToast(`Til o'zgartirildi: ${labels[lang]}`);
+        }
+
+        // AI Support funksiyasi (Backend API bilan bog'langan)
+        function toggleAIChat(forceState) {
+            const box = document.getElementById('ai-chat-box');
+            if (typeof forceState === 'boolean') {
+                box.classList.toggle('hidden', !forceState);
+            } else {
+                box.classList.toggle('hidden');
+            }
+        }
+
+        function sendQuickAI(text) {
+            document.getElementById('ai-input').value = text;
+            handleAISubmit(new Event('submit'));
+        }
+
+        async function handleAISubmit(e) {
+            e.preventDefault();()
+            const input = document.getElementById('ai-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const box = document.getElementById('ai-messages');
+            box.innerHTML += `<div class="ml-auto max-w-[80%] bg-brand-600 text-white p-3 rounded-2xl rounded-tr-none">${msg}</div>`;
+            input.value = '';
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const res = await fetch('/api/v1/ai-support/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: msg })
+                });
+                const data = await res.json();
+                box.innerHTML += `<div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-blue-100 text-slate-700">${data.reply}</div>`;
+            } catch (err) {
+                box.innerHTML += `<div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-blue-100 text-slate-700">Hozirda sizga 0% muddatli to'lov va 24 soat ichida Toshkent bo'ylab bepul yetkazib berish xizmatimiz mavjud!</div>`;
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('abuzay_lang') || 'uz';
+            if (savedLang !== 'uz') setLanguage(savedLang);
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

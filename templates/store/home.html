@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 pt-6 space-y-10">
+
+    <!-- 1. INTERACTIVE HERO SLIDER (2-rasmdagidek chap/o'ng tugmali ko'k banner) -->
+    <section class="relative rounded-3xl overflow-hidden bg-gradient-to-r from-brand-900 via-brand-700 to-sky-600 text-white shadow-xl shadow-blue-900/15">
+        <div id="hero-slides" class="relative min-h-[340px] md:min-h-[390px] flex items-center">
+            <!-- Slide 1 -->
+            <div class="hero-slide w-full p-8 md:p-14 grid grid-cols-1 md:grid-cols-2 items-center gap-8">
+                <div class="space-y-4">
+                    <span class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3.5 py-1 rounded-full text-xs font-bold tracking-wide text-sky-200">
+                        ⚡ ABUZAY PRO • 0% MUDDATLI TO'LOV
+                    </span>
+                    <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">
+                        Flagman Smartfonlar va Maishiy Texnika
+                    </h1>
+                    <p class="text-blue-100 text-sm md:text-base max-w-lg">
+                        Boshlang'ich to'lovsiz 12 oygacha halol nasiya. Toshkent bo'ylab 1 kunda bepul yetkazib berish va rasmiy kafolat!
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <a href="#catalog-grid" class="bg-white text-brand-700 hover:bg-blue-50 px-6 py-3 rounded-xl font-extrabold text-sm shadow-lg transition transform hover:-translate-y-0.5">
+                            Batafsil ko'rish →
+                        </a>
+                        <button onclick="toggleAIChat(true)" class="bg-brand-800/70 hover:bg-brand-800 border border-white/25 text-white px-5 py-3 rounded-xl font-bold text-sm transition">
+                            AI maslahat olish
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden md:flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=700&q=80"
+                         alt="Electronics" class="w-80 h-64 object-cover rounded-2xl shadow-2xl border-2 border-white/20 animate-float">
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="hero-slide hidden w-full p-8 md:p-14 grid grid-cols-1 md:grid-cols-2 items-center gap-8">
+                <div class="space-y-4">
+                    <span class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-3.5 py-1 rounded-full text-xs font-bold text-sky-200">
+                        🏗️ QURILISH, AVTO VA SANOAT USKUNALARI
+                    </span>
+                    <h2 class="text-3xl md:text-5xl font-extrabold leading-tight">
+                        Uyingiz va Biznesingiz Uchun Barcha Jihozlar
+                    </h2>
+                    <p class="text-blue-100 text-sm md:text-base max-w-lg">
+                        Bosch elektr asboblari, avtomobil shinalari, santexnika va ofis mebellari ulgurji narxlarda.
+                    </p>
+                    <a href="#catalog-grid" class="inline-block bg-white text-brand-700 px-6 py-3 rounded-xl font-extrabold text-sm shadow-lg">
+                        Katalogga o'tish →
+                    </a>
+                </div>
+                <div class="hidden md:flex justify-center">
+                    <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=700&q=80"
+                         alt="Industrial" class="w-80 h-64 object-cover rounded-2xl shadow-2xl border-2 border-white/20 animate-float">
+                </div>
+            </div>
+        </div>
+
+        <!-- Chap/O'ng tugmalar -->
+        <button onclick="changeSlide(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-brand-700 flex items-center justify-center shadow-lg transition">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button onclick="changeSlide(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-brand-700 flex items-center justify-center shadow-lg transition">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+    </section>
+
+    <!-- 2. 8 TA ASOSIY KATEGORIYA LENTASI -->
+    <section>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+            {% for cat in categories|slice:":8" %}
+            <a href="/?category={{ cat.slug }}" class="bg-white rounded-2xl p-3.5 border border-slate-100 card-hover flex flex-col justify-between h-32 group">
+                <span class="text-[11px] font-extrabold uppercase tracking-tight text-slate-800 group-hover:text-brand-600 line-clamp-2">
+                    {{ cat.name }}
+                </span>
+                <div class="self-end w-14 h-14 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition">
+                    <i data-lucide="{{ cat.icon|default:'package' }}" class="w-7 h-7"></i>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- 3. REAL BOZOR MAHSULOTLARI KATALOGI -->
+    <section id="catalog-grid" class="space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Ommabop bozor mahsulotlari</h2>
+                <p class="text-xs text-slate-500">Jami {{ products.count }} ta sifatli va kafolatlangan mahsulot</p>
+            </div>
+            <div class="flex gap-2 text-xs font-semibold">
+                <a href="/" class="px-3.5 py-2 rounded-xl bg-brand-600 text-white">Barchasi</a>
+                <a href="/?sort=price_asc" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-600">Arzonroq</a>
+                <a href="/?sort=price_desc" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-600">Qimmatroq</a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            {% for product in products %}
+            <div class="bg-white rounded-2xl border border-slate-100 overflow-hidden card-hover flex flex-col justify-between group">
+                <div>
+                    <!-- Rasm va real chegirma foizi -->
+                    <div class="relative aspect-square bg-slate-100 overflow-hidden">
+                        {% if product.get_image %}
+                            <img src="{{ product.get_image }}" alt="{{ product.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-sky-100 text-brand-600">
+                                <i data-lucide="shopping-bag" class="w-12 h-12 opacity-50"></i>
+                            </div>
+                        {% endif %}
+
+                        <div class="absolute top-3 left-3 flex flex-col gap-1">
+                            <span class="bg-brand-600 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-lg shadow">
+                                0% NASIYA
+                            </span>
+                            {% if product.discount_percent > 0 %}
+                            <span class="bg-sky-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg shadow">
+                                -{{ product.discount_percent }}%
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Ma'lumotlar -->
+                    <div class="p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-brand-600">{{ product.category.name }}</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">{{ product.brand }}</span>
+                        </div>
+                        <h3 class="font-bold text-sm text-slate-900 line-clamp-2 group-hover:text-brand-600 transition">
+                            <a href="/product/{{ product.slug }}/">{{ product.name }}</a>
+                        </h3>
+                        <p class="text-[11px] text-slate-500 line-clamp-1">{{ product.material_info }}</p>
+
+                        <div class="inline-block bg-blue-50 text-brand-700 text-[11px] font-bold px-2.5 py-0.5 rounded-md">
+                            {{ product.monthly_installment }} so'm / oyiga
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Narx va Savatga qo'shish -->
+                <div class="px-4 pb-4 pt-2 border-t border-slate-50 flex items-center justify-between gap-2">
+                    <div>
+                        {% if product.old_price %}
+                            <span class="text-[11px] text-slate-400 line-through block">{{ product.old_price }} so'm</span>
+                        {% endif %}
+                        <span class="text-base font-extrabold text-slate-900">{{ product.base_price }} so'm</span>
+                    </div>
+                    <a href="/cart/add/{{ product.id }}/" class="bg-brand-600 hover:bg-brand-700 text-white p-2.5 rounded-xl shadow-md shadow-blue-500/20 transition transform active:scale-95">
+                        <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<script>
+    let slideIdx = 0;
+    const slides = document.querySelectorAll('.hero-slide');
+    function changeSlide(dir) {
+        if (!slides.length) return;
+        slides[slideIdx].classList.add('hidden');
+        slideIdx = (slideIdx + dir + slides.length) % slides.length;
+        slides[slideIdx].classList.remove('hidden');
+    }
+    setInterval(() => changeSlide(1), 5500);
+</script>
+{% endblock %}

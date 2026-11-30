@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<div class="text-center py-5 reveal-card">
+    <div class="display-3 text-success mb-2"><i class="bi bi-check-circle-fill"></i></div>
+    <h3 class="fw-bold text-success mb-2">Buyurtmangiz qabul qilindi!</h3>
+    <p>Kuzatuv kodi: <strong>{{ order.tracking_code }}</strong> | Jami: {{ order.total_price|intcomma }} {{ t.currency }}</p>
+    <a href="{% url 'store:home' %}" class="btn btn-abz px-4">Bosh sahifaga</a>
+</div>
+{% endblock %}

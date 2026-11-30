@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center py-4 reveal-card">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+            <h5 class="fw-bold mb-2">Email OTP Tasdiqlash</h5>
+            <p class="small text-muted">Kod yuborildi: <strong>{{ verify_user.email }}</strong></p>
+            {% if demo_hint %}<div class="alert alert-warning py-2 small">Demo kod: <strong>{{ demo_hint }}</strong></div>{% endif %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="text" name="code" maxlength="6" class="form-control text-center fw-bold fs-4 mb-3" placeholder="000000" required>
+                <button class="btn btn-abz w-100 py-2">Tasdiqlash</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
